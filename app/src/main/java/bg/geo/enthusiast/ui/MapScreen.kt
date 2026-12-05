@@ -144,7 +144,7 @@ fun MapScreen() {
     var centered by remember { mutableStateOf(false) }
     val mapPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) importMap(ctx, uri)?.let {
-            Prefs.setOfflineMap(it)
+            Prefs.saveOfflineMap(it)
             applyTiles(ctx, map)
             Toast.makeText(ctx, "Офлайн картата е заредена", Toast.LENGTH_SHORT).show()
         }
@@ -301,15 +301,15 @@ private fun OfflineCard(map: MapView, onPick: () -> Unit) {
                 "Масово теглене от сървърите на OpenStreetMap не е позволено, затова приложението не го прави.",
         )
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(selected = Prefs.offlineMap.isEmpty(), onClick = { Prefs.setOfflineMap(""); applyTiles(ctx, map) }, label = { Text("Онлайн OSM") })
-            for (f in files) FilterChip(selected = Prefs.offlineMap == f, onClick = { Prefs.setOfflineMap(f); applyTiles(ctx, map) }, label = { Text(f) })
+            FilterChip(selected = Prefs.offlineMap.isEmpty(), onClick = { Prefs.saveOfflineMap(""); applyTiles(ctx, map) }, label = { Text("Онлайн OSM") })
+            for (f in files) FilterChip(selected = Prefs.offlineMap == f, onClick = { Prefs.saveOfflineMap(f); applyTiles(ctx, map) }, label = { Text(f) })
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onPick, modifier = Modifier.weight(1f)) { Text("Зареди .mbtiles") }
             if (Prefs.offlineMap.isNotEmpty()) {
                 OutlinedButton(onClick = {
                     File(mapsDir(ctx), Prefs.offlineMap).delete()
-                    Prefs.setOfflineMap("")
+                    Prefs.saveOfflineMap("")
                     applyTiles(ctx, map)
                 }, modifier = Modifier.weight(1f)) { Text("Изтрий файла", color = Red) }
             }

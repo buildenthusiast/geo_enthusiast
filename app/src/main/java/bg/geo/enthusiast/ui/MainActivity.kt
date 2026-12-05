@@ -243,13 +243,13 @@ private fun SettingsDialog(close: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SmallLabel("Тема")
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(selected = !Prefs.light, onClick = { Prefs.setLight(false) }, label = { Text("Тъмна") })
-                    FilterChip(selected = Prefs.light, onClick = { Prefs.setLight(true) }, label = { Text("Светла за слънце") })
+                    FilterChip(selected = !Prefs.light, onClick = { Prefs.saveLight(false) }, label = { Text("Тъмна") })
+                    FilterChip(selected = Prefs.light, onClick = { Prefs.saveLight(true) }, label = { Text("Светла за слънце") })
                 }
                 SmallLabel("Размер на текста")
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for ((label, v) in listOf("Нормален" to 1f, "Голям" to 1.2f, "Много голям" to 1.4f)) {
-                        FilterChip(selected = Prefs.fontScale == v, onClick = { Prefs.setFontScale(v) }, label = { Text(label) })
+                        FilterChip(selected = Prefs.fontScale == v, onClick = { Prefs.saveFontScale(v) }, label = { Text(label) })
                     }
                 }
                 Hint("Екранът остава включен, докато приложението е отворено.")

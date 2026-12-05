@@ -88,7 +88,7 @@ fun ReceiverScreen(back: () -> Unit) {
         Text("NTRIP: ${External.ntripStatus}" + if (External.ntripBytes > 0) " · ${External.ntripBytes / 1024} KB" else "", fontSize = 14.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = {
-                Prefs.setNtrip(host, port, mount, user, pass)
+                Prefs.saveNtrip(host, port, mount, user, pass)
                 External.startNtrip()
             }, enabled = External.connected, modifier = Modifier.weight(1f)) { Text("Пусни корекции") }
             OutlinedButton(onClick = { External.stopNtrip() }, modifier = Modifier.weight(1f)) { Text("Спри") }

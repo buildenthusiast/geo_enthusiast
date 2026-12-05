@@ -66,7 +66,7 @@ object External {
             status = "Bluetooth е изключен"
             return
         }
-        Prefs.setBtAddress(address)
+        Prefs.saveBtAddress(address)
         running = true
         status = "Свързване…"
         Thread {

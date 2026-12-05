@@ -46,27 +46,27 @@ object Prefs {
         offlineMap = sp.getString("offlineMap", "") ?: ""
     }
 
-    fun setLight(v: Boolean) {
+    fun saveLight(v: Boolean) {
         light = v
         sp.edit().putBoolean("light", v).apply()
     }
 
-    fun setFontScale(v: Float) {
+    fun saveFontScale(v: Float) {
         fontScale = v
         sp.edit().putFloat("fontScale", v).apply()
     }
 
-    fun setBtAddress(v: String) {
+    fun saveBtAddress(v: String) {
         btAddress = v
         sp.edit().putString("btAddress", v).apply()
     }
 
-    fun setOfflineMap(v: String) {
+    fun saveOfflineMap(v: String) {
         offlineMap = v
         sp.edit().putString("offlineMap", v).apply()
     }
 
-    fun setNtrip(host: String, port: String, mount: String, user: String, pass: String) {
+    fun saveNtrip(host: String, port: String, mount: String, user: String, pass: String) {
         ntripHost = host.trim()
         ntripPort = port.trim()
         ntripMount = mount.trim().removePrefix("/")
