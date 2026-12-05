@@ -25,7 +25,8 @@ android {
             if (keystore != null) {
                 storeFile = file(keystore)
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("KEY_ALIAS")
+                // Псевдонимът не е тайна: ако секретът KEY_ALIAS липсва, се ползва geoenthusiast.
+                keyAlias = System.getenv("KEY_ALIAS")?.ifBlank { null } ?: "geoenthusiast"
                 keyPassword = System.getenv("KEY_PASSWORD")
             }
         }

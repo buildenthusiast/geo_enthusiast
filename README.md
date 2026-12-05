@@ -52,7 +52,7 @@ GitHub секретите на хранилището (Settings → Secrets and 
 | --- | --- |
 | `KEYSTORE_BASE64` | файлът `release.jks`, кодиран в base64 |
 | `KEYSTORE_PASSWORD` | паролата на ключа |
-| `KEY_ALIAS` | `geoenthusiast` |
+| `KEY_ALIAS` | `geoenthusiast` (по избор, това е стойността по подразбиране) |
 
 Без тях компилацията минава, но не се прави издание.
 
