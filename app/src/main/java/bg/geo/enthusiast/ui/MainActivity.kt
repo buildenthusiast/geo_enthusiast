@@ -68,7 +68,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /** Линк към YouTube канала на Build Enthusiast. Празно = не се показва бутон. */
-const val YOUTUBE_URL = ""
+const val YOUTUBE_URL = "https://www.youtube.com/@buildenthusiast"
 
 object UpdateState {
     var release by mutableStateOf<Updater.Release?>(null)
