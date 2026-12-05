@@ -30,6 +30,9 @@ object Format {
         return "$sign$d°" + String.format(Locale.US, "%02d'%0${digits + 3}.${digits}f\"", mi, s)
     }
 
+    /** Точност: сантиметри под 1 m, иначе дециметри. */
+    fun acc(v: Float): String = m(v.toDouble(), if (v < 1f) 3 else 1)
+
     fun signed(v: Double, digits: Int = 3) = (if (v >= 0) "+" else "") + m(v, digits)
 
     /** Текст с всички координати, за копиране и споделяне. */

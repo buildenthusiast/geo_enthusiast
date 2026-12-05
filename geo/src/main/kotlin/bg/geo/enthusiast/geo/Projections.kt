@@ -67,6 +67,16 @@ class Lambert(
         return tan(PI / 4 - phi / 2) / ((1 - es) / (1 + es)).pow(ell.e / 2)
     }
 
+    /** Сближение на меридианите (°): истинският азимут = азимут в мрежата + γ. */
+    fun convergence(lon: Double): Double = n * (lon - lon0)
+
+    /** Мащабен коефициент на проекцията в точката (линейни изкривявания). */
+    fun scale(lat: Double): Double {
+        val phi = lat.rad()
+        val r = ell.a * bigF * t(phi).pow(n)
+        return r * n / (ell.a * m(phi))
+    }
+
     fun forward(p: LatLon): Plane {
         val r = ell.a * bigF * t(p.lat.rad()).pow(n)
         val theta = n * (p.lon - lon0).rad()

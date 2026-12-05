@@ -9,6 +9,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -25,11 +26,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -59,6 +66,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import bg.geo.enthusiast.BuildConfig
 import bg.geo.enthusiast.data.Points
+import bg.geo.enthusiast.data.Prefs
 import bg.geo.enthusiast.geo.Bgs
 import bg.geo.enthusiast.gps.Gps
 import bg.geo.enthusiast.update.Updater
@@ -83,12 +91,20 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         // Екранът остава включен, докато приложението е отворено (на терен).
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        Prefs.load(this)
         Points.load(this)
         initMaps(this)
         Thread { Bgs.warmUp() }.start()
         hasPermission = checkPermission()
 
         setContent {
+            LaunchedEffect(Prefs.light) {
+                val t = android.graphics.Color.TRANSPARENT
+                enableEdgeToEdge(
+                    statusBarStyle = if (Prefs.light) SystemBarStyle.light(t, t) else SystemBarStyle.dark(t),
+                    navigationBarStyle = if (Prefs.light) SystemBarStyle.light(t, t) else SystemBarStyle.dark(t),
+                )
+            }
             GeoTheme {
                 val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
                     hasPermission = checkPermission()
@@ -125,8 +141,12 @@ private val tabs = listOf(
     Tab("Позиция", Icons.Filled.LocationOn),
     Tab("Точки", Icons.Filled.List),
     Tab("Карта", Icons.Filled.Place),
+    Tab("Измерване", Icons.Filled.Edit),
     Tab("Конвертор", Icons.Filled.Build),
 )
+
+/** Екран без раздел долу: външният приемник. */
+private const val RECEIVER = 5
 
 @Composable
 private fun App(hasPermission: Boolean, askPermission: () -> Unit) {
@@ -138,10 +158,10 @@ private fun App(hasPermission: Boolean, askPermission: () -> Unit) {
             NavigationBar(containerColor = CardBg) {
                 tabs.forEachIndexed { i, t ->
                     NavigationBarItem(
-                        selected = tab == i,
+                        selected = tab == i || (tab == RECEIVER && i == 0),
                         onClick = { tab = i },
                         icon = { Icon(t.icon, null) },
-                        label = { Text(t.title, fontSize = 12.sp) },
+                        label = { Text(t.title, fontSize = 11.sp, maxLines = 1) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = Ink,
                             indicatorColor = Gold,
@@ -168,9 +188,11 @@ private fun App(hasPermission: Boolean, askPermission: () -> Unit) {
                 ) {
                     UpdateBanner()
                     when (tab) {
-                        0 -> PositionScreen(hasPermission, askPermission)
+                        0 -> PositionScreen(hasPermission, askPermission) { tab = RECEIVER }
                         1 -> PointsScreen { tab = it }
-                        3 -> ConverterScreen()
+                        3 -> MeasureScreen { tab = 2 }
+                        4 -> ConverterScreen()
+                        RECEIVER -> ReceiverScreen { tab = 0 }
                     }
                     Footer()
                 }
@@ -195,6 +217,9 @@ private fun BrandHeader() {
                 modifier = if (YOUTUBE_URL.isNotEmpty()) Modifier.clickable { openYoutube(ctx) } else Modifier,
             )
         }
+        var settings by remember { mutableStateOf(false) }
+        IconButton(onClick = { settings = true }) { Icon(Icons.Filled.Settings, "Настройки", tint = Muted) }
+        if (settings) SettingsDialog { settings = false }
         if (YOUTUBE_URL.isNotEmpty()) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color(0xFFFF0033)),
@@ -207,6 +232,31 @@ private fun BrandHeader() {
             }
         }
     }
+}
+
+@Composable
+private fun SettingsDialog(close: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = close,
+        title = { Text("Настройки") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SmallLabel("Тема")
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(selected = !Prefs.light, onClick = { Prefs.setLight(false) }, label = { Text("Тъмна") })
+                    FilterChip(selected = Prefs.light, onClick = { Prefs.setLight(true) }, label = { Text("Светла за слънце") })
+                }
+                SmallLabel("Размер на текста")
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for ((label, v) in listOf("Нормален" to 1f, "Голям" to 1.2f, "Много голям" to 1.4f)) {
+                        FilterChip(selected = Prefs.fontScale == v, onClick = { Prefs.setFontScale(v) }, label = { Text(label) })
+                    }
+                }
+                Hint("Екранът остава включен, докато приложението е отворено.")
+            }
+        },
+        confirmButton = { TextButton(onClick = close) { Text("Готово") } },
+    )
 }
 
 private fun openYoutube(ctx: android.content.Context) {

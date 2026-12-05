@@ -52,6 +52,13 @@ object Gps {
     var running by mutableStateOf(false)
         private set
 
+    /** Откъде идва позицията: телефона или външен приемник. */
+    var externalActive by mutableStateOf(false)
+        private set
+    /** Вид на решението от външния приемник: GPS, DGPS, RTK Fix, RTK Float. */
+    var quality by mutableStateOf<String?>(null)
+        private set
+
     var averaging by mutableStateOf(false)
         private set
     var average by mutableStateOf<Average?>(null)
@@ -105,6 +112,7 @@ object Gps {
     fun ageSeconds(f: Fix): Long = (SystemClock.elapsedRealtime() - f.elapsedMs) / 1000
 
     private fun onFix(l: Location) {
+        if (externalActive) return
         val f = Fix(
             lat = l.latitude,
             lon = l.longitude,
@@ -113,11 +121,29 @@ object Gps {
             verticalAccuracy = if (Build.VERSION.SDK_INT >= 26 && l.hasVerticalAccuracy()) l.verticalAccuracyMeters else null,
             elapsedMs = l.elapsedRealtimeNanos / 1_000_000,
         )
+        accept(f)
+    }
+
+    private fun accept(f: Fix) {
         fix = f
         if (averaging) {
             samples += f
             average = computeAverage()
         }
+    }
+
+    /** Позиция от външен GNSS приемник (извиква се от главния поток). */
+    fun externalFix(f: Fix, quality: String, used: Int) {
+        externalActive = true
+        this.quality = quality
+        satellitesUsed = used
+        satellitesSeen = used
+        accept(f)
+    }
+
+    fun externalStopped() {
+        externalActive = false
+        quality = null
     }
 
     fun startAveraging() {

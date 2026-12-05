@@ -30,6 +30,10 @@ data class SavedPoint(
     /** Брой осреднени измервания (1 за единично). */
     val count: Int,
     val note: String = "",
+    /** Група, напр. името на внесения файл или измерването. */
+    val group: String = "",
+    /** Отбелязана като намерена при трасиране. */
+    val found: Boolean = false,
 ) {
     val latLon get() = LatLon(lat, lon)
 
@@ -44,6 +48,8 @@ data class SavedPoint(
         verticalAccuracy?.let { put("vacc", it.toDouble()) }
         put("count", count)
         put("note", note)
+        put("group", group)
+        put("found", found)
     }
 
     companion object {
@@ -58,6 +64,8 @@ data class SavedPoint(
             verticalAccuracy = if (o.has("vacc")) o.getDouble("vacc").toFloat() else null,
             count = o.optInt("count", 1),
             note = o.optString("note"),
+            group = o.optString("group"),
+            found = o.optBoolean("found", false),
         )
     }
 }
@@ -99,6 +107,24 @@ object Points {
     fun update(p: SavedPoint) {
         list = list.map { if (it.id == p.id) p else it }
         save()
+    }
+
+    fun addAll(ps: List<SavedPoint>) {
+        list = list + ps
+        save()
+    }
+
+    fun deleteGroup(group: String) {
+        list = list.filterNot { it.group == group }
+        if (target == null) targetId = null
+        save()
+    }
+
+    /** Следващата неоткрита точка от същата група (за трасиране една след друга). */
+    fun nextInGroup(p: SavedPoint): SavedPoint? {
+        val g = list.filter { it.group == p.group }
+        val i = g.indexOfFirst { it.id == p.id }
+        return (g.drop(i + 1) + g.take(i)).firstOrNull { !it.found }
     }
 
     fun delete(id: Long) {

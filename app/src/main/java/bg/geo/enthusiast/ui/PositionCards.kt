@@ -1,5 +1,8 @@
 package bg.geo.enthusiast.ui
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
@@ -7,20 +10,26 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import bg.geo.enthusiast.geo.Format
+import bg.geo.enthusiast.geo.Nomenclature
 import bg.geo.enthusiast.geo.Position
 
 /** Всички карти с координати за една позиция (използва се от GPS, картата, точките и конвертора). */
 @Composable
 fun PositionCards(pos: Position, accuracy: Float? = null, verticalAccuracy: Float? = null) {
+    val ctx = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        val hAcc = accuracy?.let { " ±${Format.m(it.toDouble(), 1)} m" } ?: ""
+        val hAcc = accuracy?.let { " ±${Format.acc(it)} m" } ?: ""
 
-        Section("БГС2005 Кадастрална$hAcc", highlight = true) {
+        Section("БГС2005 Кадастрална$hAcc", highlight = true, trailing = {
+            TextButton(onClick = { openKais(ctx, pos) }) { Text("Имот в КАИС", fontSize = 13.sp) }
+        }) {
             ValueRow("X (север)", Format.m(pos.kk.north), big = true)
             ValueRow("Y (изток)", Format.m(pos.kk.east), big = true)
             Hint("Ламбертова проекция, EPSG:7801. Докосни стойност, за да я копираш.")
@@ -37,6 +46,8 @@ fun PositionCards(pos: Position, accuracy: Float? = null, verticalAccuracy: Floa
             val o = if (other == 34) pos.utm34 else pos.utm35
             Hint("В зона ${other}N: N ${Format.m(o.north)}  E ${Format.m(o.east)}")
         }
+
+        SheetsCard(pos)
 
         Section("Географски БГС2005 / WGS84") {
             ValueRow("Ширина", Format.deg(pos.geo.lat), copyText = Format.m(pos.geo.lat, 8))
@@ -82,7 +93,7 @@ private fun Zone1970Card(pos: Position) {
 @Composable
 private fun HeightsCard(pos: Position, verticalAccuracy: Float?) {
     val h = pos.heights
-    val vAcc = verticalAccuracy?.let { " ±${Format.m(it.toDouble(), 1)} m" } ?: ""
+    val vAcc = verticalAccuracy?.let { " ±${Format.acc(it)} m" } ?: ""
     Section("Височини$vAcc") {
         if (h == null) {
             Hint("Няма височина от GPS.")
@@ -94,5 +105,30 @@ private fun HeightsCard(pos: Position, verticalAccuracy: Float?) {
         h.undulation?.let { ValueRow("Аномалия ζ", "${Format.m(it, 2)} m", copyText = Format.m(it, 3)) }
         if (h.undulation == null) Hint("Извън България: няма модел на геоида.")
         Hint("Нормална височина = елипсоидна − ζ (EGM2008). Балтийска = EVRF2007 − 0.228 m (Инструкция РД-02-20-12).")
+    }
+}
+
+@Composable
+private fun SheetsCard(pos: Position) {
+    val s = remember(pos.geo) { Nomenclature.of(pos.geo) }
+    Section("Номенклатурен лист") {
+        ValueRow("1:100 000", s.m100000)
+        ValueRow("1:50 000", s.m50000)
+        ValueRow("1:25 000", s.m25000)
+        ValueRow("1:10 000", s.m10000)
+        ValueRow("1:5 000", s.m5000)
+        ValueRow("1:2 000", s.m2000)
+        Hint("Международна разграфка на топографските карти (листове по географски координати в система 1942, Красовски). Листовете на кадастралните карти в система 1970 са по правоъгълна мрежа и не се показват.")
+    }
+}
+
+/**
+ * Данните за имотите от КККР се дават от АГКК само платено и по договор (WMS по IP адрес),
+ * затова тук се копират координатите и се отваря картата на КАИС, където се търси по X/Y.
+ */
+private fun openKais(ctx: Context, pos: Position) {
+    copy(ctx, "X Y за КАИС", "${Format.m(pos.kk.north, 2)} ${Format.m(pos.kk.east, 2)}")
+    runCatching {
+        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kais.cadastre.bg/bg/Map")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }

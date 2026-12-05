@@ -19,6 +19,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import bg.geo.enthusiast.data.Prefs
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,44 +35,47 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Същият стил като другите приложения на Build Enthusiast: графитен фон и златисти акценти. */
-val Ink = Color(0xFF0E0F12)
-val CardBg = Color(0xFF17191E)
-val CardHi = Color(0xFF1F2228)
-val Line = Color(0xFF2C2F36)
-val Muted = Color(0xFFA3A6AD)
-val Gold = Color(0xFFF5B323)
-val GoldBg = Color(0xFF1F1A0E)
-val GoldLine = Color(0xFF5C4612)
-val Red = Color(0xFFFF6B6B)
-val RedBg = Color(0xFF2A1416)
-val RedLine = Color(0xFF6B2A2E)
-val Green = Color(0xFF5BD68A)
+/**
+ * Същият стил като другите приложения на Build Enthusiast: графитен фон и златисти акценти.
+ * В светлата тема (за слънце) цветовете са с висок контраст.
+ */
+private val light get() = Prefs.light
+val Ink: Color get() = if (light) Color(0xFFFFFFFF) else Color(0xFF0E0F12)
+val CardBg: Color get() = if (light) Color(0xFFF1F1F1) else Color(0xFF17191E)
+val CardHi: Color get() = if (light) Color(0xFFE4E4E4) else Color(0xFF1F2228)
+val Line: Color get() = if (light) Color(0xFFB0B0B0) else Color(0xFF2C2F36)
+val Muted: Color get() = if (light) Color(0xFF333333) else Color(0xFFA3A6AD)
+val Text0: Color get() = if (light) Color(0xFF000000) else Color(0xFFF2F2F3)
+val Gold: Color get() = if (light) Color(0xFF7A4F00) else Color(0xFFF5B323)
+val OnGold: Color get() = if (light) Color(0xFFFFFFFF) else Color(0xFF1A1300)
+val GoldBg: Color get() = if (light) Color(0xFFFFF1CC) else Color(0xFF1F1A0E)
+val GoldLine: Color get() = if (light) Color(0xFFB8860B) else Color(0xFF5C4612)
+val Red: Color get() = if (light) Color(0xFFB00020) else Color(0xFFFF6B6B)
+val RedBg: Color get() = if (light) Color(0xFFFDE4E8) else Color(0xFF2A1416)
+val RedLine: Color get() = if (light) Color(0xFFD9798A) else Color(0xFF6B2A2E)
+val Green: Color get() = if (light) Color(0xFF0B6E2E) else Color(0xFF5BD68A)
 
-private val colors = darkColorScheme(
-    primary = Gold,
-    onPrimary = Color(0xFF1A1300),
-    primaryContainer = GoldBg,
-    onPrimaryContainer = Color(0xFFFFE3A3),
-    secondary = Gold,
-    onSecondary = Color(0xFF1A1300),
-    secondaryContainer = CardHi,
-    onSecondaryContainer = Color(0xFFF2F2F3),
-    background = Ink,
-    onBackground = Color(0xFFF2F2F3),
-    surface = Ink,
-    onSurface = Color(0xFFF2F2F3),
-    surfaceVariant = CardBg,
-    onSurfaceVariant = Muted,
-    surfaceContainerLowest = Ink,
-    surfaceContainerLow = CardBg,
-    surfaceContainer = CardBg,
-    surfaceContainerHigh = CardBg,
-    surfaceContainerHighest = CardHi,
-    outline = Line,
-    outlineVariant = Line,
-    error = Red,
-)
+private fun scheme() = if (light) {
+    lightColorScheme(
+        primary = Gold, onPrimary = OnGold, primaryContainer = GoldBg, onPrimaryContainer = Color(0xFF2B1B00),
+        secondary = Gold, onSecondary = OnGold, secondaryContainer = CardHi, onSecondaryContainer = Text0,
+        background = Ink, onBackground = Text0, surface = Ink, onSurface = Text0,
+        surfaceVariant = CardBg, onSurfaceVariant = Muted,
+        surfaceContainerLowest = Ink, surfaceContainerLow = CardBg, surfaceContainer = CardBg,
+        surfaceContainerHigh = CardBg, surfaceContainerHighest = CardHi,
+        outline = Line, outlineVariant = Line, error = Red,
+    )
+} else {
+    darkColorScheme(
+        primary = Gold, onPrimary = OnGold, primaryContainer = GoldBg, onPrimaryContainer = Color(0xFFFFE3A3),
+        secondary = Gold, onSecondary = OnGold, secondaryContainer = CardHi, onSecondaryContainer = Text0,
+        background = Ink, onBackground = Text0, surface = Ink, onSurface = Text0,
+        surfaceVariant = CardBg, onSurfaceVariant = Muted,
+        surfaceContainerLowest = Ink, surfaceContainerLow = CardBg, surfaceContainer = CardBg,
+        surfaceContainerHigh = CardBg, surfaceContainerHighest = CardHi,
+        outline = Line, outlineVariant = Line, error = Red,
+    )
+}
 
 private val shapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
@@ -79,7 +87,10 @@ private val shapes = Shapes(
 
 @Composable
 fun GeoTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = colors, shapes = shapes, content = content)
+    val d = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale * Prefs.fontScale)) {
+        MaterialTheme(colorScheme = scheme(), shapes = shapes, content = content)
+    }
 }
 
 fun copy(ctx: Context, label: String, text: String) {

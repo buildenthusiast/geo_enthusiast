@@ -19,6 +19,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -28,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -39,18 +41,19 @@ import bg.geo.enthusiast.geo.Format
 import bg.geo.enthusiast.geo.Lambert
 import bg.geo.enthusiast.geo.distanceAzimuth
 import bg.geo.enthusiast.gps.Fix
+import bg.geo.enthusiast.gps.Compass
 import bg.geo.enthusiast.gps.Gps
 import kotlinx.coroutines.delay
 
 @Composable
-fun PositionScreen(hasPermission: Boolean, askPermission: () -> Unit) {
+fun PositionScreen(hasPermission: Boolean, askPermission: () -> Unit, openReceiver: () -> Unit) {
     val ctx = LocalContext.current
-    if (!hasPermission) {
+    if (!hasPermission && !Gps.externalActive) {
         Banner("Приложението има нужда от достъп до точното местоположение, за да чете GPS.")
         Button(onClick = askPermission, modifier = Modifier.fillMaxWidth()) { Text("Разреши местоположение") }
         return
     }
-    if (!Gps.enabled) {
+    if (!Gps.enabled && !Gps.externalActive) {
         Banner("GPS е изключен. Включи „Местоположение“ в настройките на телефона.")
         OutlinedButton(onClick = {
             ctx.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -70,7 +73,7 @@ fun PositionScreen(hasPermission: Boolean, askPermission: () -> Unit) {
     val avg = Gps.average
     val shown: Fix? = if (Gps.averaging || avg != null) avg?.fix ?: live else live
 
-    StatusCard(live, tick)
+    StatusCard(live, tick, openReceiver)
 
     if (shown == null) {
         Hint("Изчаква се първото определяне. На открито това отнема от няколко секунди до минута.", size = 14.sp)
@@ -109,8 +112,10 @@ fun PositionScreen(hasPermission: Boolean, askPermission: () -> Unit) {
 }
 
 @Composable
-private fun StatusCard(live: Fix?, @Suppress("UNUSED_PARAMETER") tick: Long) {
-    Section("GPS") {
+private fun StatusCard(live: Fix?, @Suppress("UNUSED_PARAMETER") tick: Long, openReceiver: () -> Unit) {
+    Section(if (Gps.externalActive) "Външен приемник" else "GPS на телефона", trailing = {
+        TextButton(onClick = openReceiver) { Text("Приемник", fontSize = 13.sp) }
+    }) {
         if (live == null) {
             Text("Търсене на сателити…", fontSize = 16.sp)
         } else {
@@ -118,13 +123,13 @@ private fun StatusCard(live: Fix?, @Suppress("UNUSED_PARAMETER") tick: Long) {
             val acc = live.accuracy
             val color = when {
                 acc == null -> Muted
-                acc <= 5 -> Green
+                acc <= 5f -> Green
                 acc <= 15 -> Gold
                 else -> Red
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    acc?.let { "±${Format.m(it.toDouble(), 1)} m" } ?: "—",
+                    acc?.let { "±${Format.acc(it)} m" } ?: "—",
                     color = color,
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Bold,
@@ -135,6 +140,7 @@ private fun StatusCard(live: Fix?, @Suppress("UNUSED_PARAMETER") tick: Long) {
                     Text(if (age <= 2) "сега" else "преди $age s", color = if (age > 10) Red else Muted, fontSize = 13.sp)
                 }
             }
+            Gps.quality?.let { Text(it, color = if (it.startsWith("RTK Fix")) Green else Gold, fontSize = 14.sp) }
         }
     }
 }
@@ -171,24 +177,59 @@ private fun AveragingCard() {
 
 @Composable
 private fun TargetCard(t: SavedPoint, here: Fix) {
+    val ctx = LocalContext.current
+    DisposableEffect(Unit) {
+        Compass.start(ctx)
+        onDispose { Compass.stop() }
+    }
     val a = Lambert.BGS2005.forward(here.latLon)
     val b = Lambert.BGS2005.forward(t.latLon)
-    val (dist, az) = distanceAzimuth(a, b)
-    Section("Към точка ${t.name}", highlight = true, trailing = {
+    val (dist, gridAz) = distanceAzimuth(a, b)
+    // Истински азимут = азимут в мрежата + сближение на меридианите.
+    val trueAz = (gridAz + Lambert.BGS2005.convergence(here.lon) + 360) % 360
+    val heading = Compass.heading
+    val close = dist <= maxOf(1.0, (here.accuracy ?: 3f).toDouble())
+    Section("Трасиране: ${t.name}", highlight = true, trailing = {
         TextButton(onClick = { Points.targetId = null }) { Text("Спри", fontSize = 13.sp) }
     }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                if (dist < 1000) "${Format.m(dist, 1)} m" else "${Format.m(dist / 1000, 3)} km",
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
-            // Стрелка по азимута спрямо север (не по посоката на телефона).
-            Text("↑", fontSize = 30.sp, color = Gold, modifier = Modifier.rotate(az.toFloat()).padding(horizontal = 8.dp))
-            Text("${Format.m(az, 0)}°", fontSize = 18.sp)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    if (dist < 1000) "${Format.m(dist, if (dist < 10) 2 else 1)} m" else "${Format.m(dist / 1000, 3)} km",
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (close) Green else Color.Unspecified,
+                )
+                if (close) Text("Тук си (в рамките на точността)", color = Green, fontSize = 14.sp)
+                Text("Азимут ${Format.m(trueAz, 0)}° от север", color = Muted, fontSize = 13.sp)
+            }
+            // Стрелката сочи към точката спрямо телефона (ако има компас), иначе спрямо севера.
+            val rot = if (heading != null) trueAz - heading else trueAz
+            Text("⬆", fontSize = 64.sp, color = Gold, modifier = Modifier.rotate(rot.toFloat()))
         }
-        Hint("Азимутът е спрямо севера на картата (Кадастрална система). ΔX ${Format.signed(b.north - a.north, 2)}  ΔY ${Format.signed(b.east - a.east, 2)}")
+        val dN = b.north - a.north
+        val dE = b.east - a.east
+        Text(
+            (if (dN >= 0) "На север " else "На юг ") + "${Format.m(kotlin.math.abs(dN), 2)} m   " +
+                (if (dE >= 0) "на изток " else "на запад ") + "${Format.m(kotlin.math.abs(dE), 2)} m",
+            fontSize = 15.sp,
+        )
+        val hHere = here.altitude?.let { Bgs.heights(here.latLon, it).baltic }
+        val hThere = t.h?.let { Bgs.heights(t.latLon, it).baltic }
+        if (hHere != null && hThere != null) {
+            val dh = hThere - hHere
+            Text("Височина: точката е " + (if (dh >= 0) "по-високо" else "по-ниско") + " с ${Format.m(kotlin.math.abs(dh), 2)} m", fontSize = 14.sp)
+        }
+        Hint(
+            if (heading == null) "Няма компас: стрелката е спрямо севера." else
+                "Дръж телефона хоризонтално, с горния край напред." + if (Compass.lowAccuracy) " Компасът е неточен: завърти телефона като осмица." else "",
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = {
+                Points.update(t.copy(found = true))
+                Points.targetId = Points.nextInGroup(t)?.id
+            }, modifier = Modifier.weight(1f)) { Text(if (t.group.isNotEmpty()) "Намерена → следваща" else "Намерена") }
+        }
     }
 }
 
