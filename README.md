@@ -68,3 +68,18 @@ GitHub секретите на хранилището (Settings → Secrets and 
 - EGM2008: National Geospatial-Intelligence Agency.
 - Очертанията на зоните 1970: от tlubenov/bgs2005-to-bg1970-crs, по данни на АГКК.
 - Картата: © сътрудниците на OpenStreetMap.
+
+## Google Play (BE марка)
+
+Приложението вече се казва **BE Geo** (част от семейството BE на Build Enthusiast). Пакетът не е сменен, затова
+сегашните инсталации се обновяват нормално.
+
+От един код се правят две версии (Gradle product flavors):
+
+| Версия | Файл | Какво е различно |
+| --- | --- | --- |
+| `github` | APK в GitHub Releases | Самообновяване от GitHub, разрешение `REQUEST_INSTALL_PACKAGES` |
+| `play` | AAB (`*-play-*.aab`) в изданието и в артефактите | Без самообновяване и без това разрешение, защото Google Play ги забранява |
+
+AAB файлът се качва ръчно в Play Console. При първото качване включи Play App Signing: сегашният ключ става
+ключ за качване, а Google подписва версията за потребителите.

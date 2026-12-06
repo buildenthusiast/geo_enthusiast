@@ -74,7 +74,7 @@ private fun Zone1970Card(pos: Position) {
             }
         }
         if (z != null && !z.inside) {
-            Hint("Точката е извън очертанията на зоните, ${Format.m(z.distanceKm, 1)} km от зона ${z.zone.label}.", color = Gold)
+            Hint("Точката е извън очертанията на зоните, ${Format.m(z.distanceKm, 1)} km от зона ${z.zone.label}.", color = Accent)
         }
         if (all) {
             for (c in pos.k1970) {

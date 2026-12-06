@@ -164,8 +164,8 @@ private fun App(hasPermission: Boolean, askPermission: () -> Unit) {
                         label = { Text(t.title, fontSize = 11.sp, maxLines = 1) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = Ink,
-                            indicatorColor = Gold,
-                            selectedTextColor = Gold,
+                            indicatorColor = Accent,
+                            selectedTextColor = Accent,
                             unselectedIconColor = Muted,
                             unselectedTextColor = Muted,
                         ),
@@ -209,7 +209,10 @@ private fun BrandHeader() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text("GEO ENTHUSIAST", color = Gold, fontSize = 15.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+            Row {
+                Text("BE ", color = Brand, fontSize = 15.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                Text("GEO", color = Accent, fontSize = 15.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+            }
             Text(
                 "направено от Build Enthusiast",
                 color = Muted,
@@ -266,7 +269,7 @@ private fun openYoutube(ctx: android.content.Context) {
 @Composable
 private fun Footer() {
     Hint(
-        "Geo Enthusiast ${BuildConfig.VERSION_NAME} · БГС2005 и 1970 по Инструкция РД-02-20-12 на АГКК; " +
+        "BE Geo ${BuildConfig.VERSION_NAME} · БГС2005 и 1970 по Инструкция РД-02-20-12 на АГКК; " +
             "решетки за 1970: bojko108/transformations (MIT); геоид EGM2008 (NGA); граници на зоните 1970: tlubenov/bgs2005-to-bg1970-crs; " +
             "карта © OpenStreetMap.",
         size = 11.sp,
@@ -287,7 +290,7 @@ private fun UpdateBanner() {
         }
     }
     val r = UpdateState.release ?: return
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = GoldBg), border = BorderStroke(1.dp, GoldLine)) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = AccentBg), border = BorderStroke(1.dp, AccentLine)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Има нова версия ${r.versionName}", style = MaterialTheme.typography.titleMedium)
             if (r.notes.isNotBlank()) Text(r.notes, style = MaterialTheme.typography.bodySmall)

@@ -124,7 +124,7 @@ private fun StatusCard(live: Fix?, @Suppress("UNUSED_PARAMETER") tick: Long, ope
             val color = when {
                 acc == null -> Muted
                 acc <= 5f -> Green
-                acc <= 15 -> Gold
+                acc <= 15 -> Amber
                 else -> Red
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -140,7 +140,7 @@ private fun StatusCard(live: Fix?, @Suppress("UNUSED_PARAMETER") tick: Long, ope
                     Text(if (age <= 2) "сега" else "преди $age s", color = if (age > 10) Red else Muted, fontSize = 13.sp)
                 }
             }
-            Gps.quality?.let { Text(it, color = if (it.startsWith("RTK Fix")) Green else Gold, fontSize = 14.sp) }
+            Gps.quality?.let { Text(it, color = if (it.startsWith("RTK Fix")) Green else Amber, fontSize = 14.sp) }
         }
     }
 }
@@ -205,7 +205,7 @@ private fun TargetCard(t: SavedPoint, here: Fix) {
             }
             // Стрелката сочи към точката спрямо телефона (ако има компас), иначе спрямо севера.
             val rot = if (heading != null) trueAz - heading else trueAz
-            Text("⬆", fontSize = 64.sp, color = Gold, modifier = Modifier.rotate(rot.toFloat()))
+            Text("⬆", fontSize = 64.sp, color = Accent, modifier = Modifier.rotate(rot.toFloat()))
         }
         val dN = b.north - a.north
         val dE = b.east - a.east

@@ -50,7 +50,7 @@ fun ReceiverScreen(back: () -> Unit) {
                 "точността е 1–3 cm при „RTK Fix“. Приемникът трябва първо да е сдвоен в настройките на Android и да праща GGA (и по желание GST).",
         )
         Text(External.status, fontSize = 15.sp)
-        Gps.quality?.let { Text("Решение: $it", color = if (it.startsWith("RTK Fix")) Green else Gold, fontSize = 15.sp) }
+        Gps.quality?.let { Text("Решение: $it", color = if (it.startsWith("RTK Fix")) Green else Amber, fontSize = 15.sp) }
         if (!allowed) {
             Button(onClick = { ask.launch(Manifest.permission.BLUETOOTH_CONNECT) }, modifier = Modifier.fillMaxWidth()) { Text("Разреши Bluetooth") }
         } else if (External.connected) {
