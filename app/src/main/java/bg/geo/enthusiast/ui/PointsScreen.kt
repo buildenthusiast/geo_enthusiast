@@ -93,7 +93,7 @@ fun PointsScreen(openTab: (Int) -> Unit) {
             Modifier
                 .fillMaxWidth()
                 .clickable { open = if (expanded) null else p.id },
-            colors = CardDefaults.cardColors(containerColor = if (Points.targetId == p.id) GoldBg else CardBg),
+            colors = CardDefaults.cardColors(containerColor = if (Points.targetId == p.id) AccentBg else CardBg),
         ) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row {
@@ -204,7 +204,7 @@ private fun ImportDialog(f: ImportFile, close: () -> Unit, done: (String) -> Uni
                     for (h in HeightKind.entries) FilterChip(selected = hk == h, onClick = { hk = h }, label = { Text(h.label) })
                 }
                 Text("Намерени точки: ${parsed.points.size}, в обхвата: $ok" + (if (parsed.skipped > 0) ", пропуснати редове: ${parsed.skipped}" else ""))
-                if (parsed.swapped) Text("X и Y бяха разменени във файла и са оправени.", color = Gold, fontSize = 13.sp)
+                if (parsed.swapped) Text("X и Y бяха разменени във файла и са оправени.", color = Accent, fontSize = 13.sp)
                 if (parsed.points.isNotEmpty() && ok == 0) Text("Нито една точка не е в обхвата на избраната система. Избери друга система.", color = Red, fontSize = 13.sp)
                 for ((r, g) in converted.take(4)) {
                     Text(

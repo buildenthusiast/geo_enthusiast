@@ -36,8 +36,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Същият стил като другите приложения на Build Enthusiast: графитен фон и златисти акценти.
- * В светлата тема (за слънце) цветовете са с висок контраст.
+ * BE стил (общ за приложенията на Build Enthusiast): графитен фон, злато само за знака BE,
+ * а акцентът на BE Geo е теренно зелено. В светлата тема (за слънце) цветовете са с висок контраст.
  */
 private val light get() = Prefs.light
 val Ink: Color get() = if (light) Color(0xFFFFFFFF) else Color(0xFF0E0F12)
@@ -46,19 +46,25 @@ val CardHi: Color get() = if (light) Color(0xFFE4E4E4) else Color(0xFF1F2228)
 val Line: Color get() = if (light) Color(0xFFB0B0B0) else Color(0xFF2C2F36)
 val Muted: Color get() = if (light) Color(0xFF333333) else Color(0xFFA3A6AD)
 val Text0: Color get() = if (light) Color(0xFF000000) else Color(0xFFF2F2F3)
-val Gold: Color get() = if (light) Color(0xFF7A4F00) else Color(0xFFF5B323)
-val OnGold: Color get() = if (light) Color(0xFFFFFFFF) else Color(0xFF1A1300)
-val GoldBg: Color get() = if (light) Color(0xFFFFF1CC) else Color(0xFF1F1A0E)
-val GoldLine: Color get() = if (light) Color(0xFFB8860B) else Color(0xFF5C4612)
+val Accent: Color get() = if (light) Color(0xFF00703A) else Color(0xFF3DD68C)
+val OnAccent: Color get() = if (light) Color(0xFFFFFFFF) else Color(0xFF00210F)
+val AccentBg: Color get() = if (light) Color(0xFFDDF7E8) else Color(0xFF0E1F16)
+val AccentLine: Color get() = if (light) Color(0xFF3BA66B) else Color(0xFF1F5C3B)
+
+/** Злато на марката BE: само за знака BE и Pro, не за бутони. */
+val Brand: Color get() = if (light) Color(0xFF7A4F00) else Color(0xFFF5B323)
+
 val Red: Color get() = if (light) Color(0xFFB00020) else Color(0xFFFF6B6B)
 val RedBg: Color get() = if (light) Color(0xFFFDE4E8) else Color(0xFF2A1416)
 val RedLine: Color get() = if (light) Color(0xFFD9798A) else Color(0xFF6B2A2E)
+/** Предупреждение (средна точност и т.н.). */
+val Amber: Color get() = if (light) Color(0xFF8A5A00) else Color(0xFFF5B323)
 val Green: Color get() = if (light) Color(0xFF0B6E2E) else Color(0xFF5BD68A)
 
 private fun scheme() = if (light) {
     lightColorScheme(
-        primary = Gold, onPrimary = OnGold, primaryContainer = GoldBg, onPrimaryContainer = Color(0xFF2B1B00),
-        secondary = Gold, onSecondary = OnGold, secondaryContainer = CardHi, onSecondaryContainer = Text0,
+        primary = Accent, onPrimary = OnAccent, primaryContainer = AccentBg, onPrimaryContainer = Color(0xFF002111),
+        secondary = Accent, onSecondary = OnAccent, secondaryContainer = CardHi, onSecondaryContainer = Text0,
         background = Ink, onBackground = Text0, surface = Ink, onSurface = Text0,
         surfaceVariant = CardBg, onSurfaceVariant = Muted,
         surfaceContainerLowest = Ink, surfaceContainerLow = CardBg, surfaceContainer = CardBg,
@@ -67,8 +73,8 @@ private fun scheme() = if (light) {
     )
 } else {
     darkColorScheme(
-        primary = Gold, onPrimary = OnGold, primaryContainer = GoldBg, onPrimaryContainer = Color(0xFFFFE3A3),
-        secondary = Gold, onSecondary = OnGold, secondaryContainer = CardHi, onSecondaryContainer = Text0,
+        primary = Accent, onPrimary = OnAccent, primaryContainer = AccentBg, onPrimaryContainer = Color(0xFFB6F5CF),
+        secondary = Accent, onSecondary = OnAccent, secondaryContainer = CardHi, onSecondaryContainer = Text0,
         background = Ink, onBackground = Text0, surface = Ink, onSurface = Text0,
         surfaceVariant = CardBg, onSurfaceVariant = Muted,
         surfaceContainerLowest = Ink, surfaceContainerLow = CardBg, surfaceContainer = CardBg,
@@ -110,12 +116,12 @@ fun Section(
 ) {
     Card(
         modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = if (highlight) GoldBg else CardBg),
-        border = if (highlight) BorderStroke(1.dp, GoldLine) else null,
+        colors = CardDefaults.cardColors(containerColor = if (highlight) AccentBg else CardBg),
+        border = if (highlight) BorderStroke(1.dp, AccentLine) else null,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title.uppercase(), color = if (highlight) Gold else Muted, fontSize = 12.sp, letterSpacing = 1.5.sp, modifier = Modifier.weight(1f))
+                Text(title.uppercase(), color = if (highlight) Accent else Muted, fontSize = 12.sp, letterSpacing = 1.5.sp, modifier = Modifier.weight(1f))
                 trailing()
             }
             content()
@@ -155,8 +161,8 @@ fun Hint(text: String, color: Color = Muted, size: TextUnit = 12.sp) {
 fun Banner(text: String, warning: Boolean = true) {
     Card(
         Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = if (warning) RedBg else GoldBg),
-        border = BorderStroke(1.dp, if (warning) RedLine else GoldLine),
+        colors = CardDefaults.cardColors(containerColor = if (warning) RedBg else AccentBg),
+        border = BorderStroke(1.dp, if (warning) RedLine else AccentLine),
     ) {
         Text(text, Modifier.padding(12.dp), fontSize = 13.sp)
     }

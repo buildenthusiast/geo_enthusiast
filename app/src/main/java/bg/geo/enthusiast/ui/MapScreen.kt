@@ -130,8 +130,8 @@ fun MapScreen() {
     }
     val accuracyCircle = remember {
         Polygon(map).apply {
-            fillPaint.color = 0x22F5B323
-            outlinePaint.color = 0x88F5B323.toInt()
+            fillPaint.color = 0x223DD68C
+            outlinePaint.color = 0x883DD68C.toInt()
             outlinePaint.strokeWidth = 2f
         }
     }
@@ -192,7 +192,7 @@ fun MapScreen() {
             Points.target?.let { t ->
                 map.overlays += Polyline(map).apply {
                     setPoints(listOf(g, GeoPoint(t.lat, t.lon)))
-                    outlinePaint.color = 0xFFF5B323.toInt()
+                    outlinePaint.color = 0xFF3DD68C.toInt()
                     outlinePaint.strokeWidth = 4f
                 }
             }
