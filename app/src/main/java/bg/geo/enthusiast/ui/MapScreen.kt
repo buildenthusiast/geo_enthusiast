@@ -152,7 +152,11 @@ fun MapScreen() {
 
     DisposableEffect(Unit) {
         map.onResume()
-        onDispose { map.onPause() }
+        onDispose {
+            map.onPause()
+            // Освобождава кеша с плочки и нишките му. Иначе всяко влизане в „Карта“ оставя стара карта в паметта.
+            map.onDetach()
+        }
     }
 
     LaunchedEffect(fix, Points.list, picked, MeasureState.vertices, MeasureState.onMap, Points.targetId) {
